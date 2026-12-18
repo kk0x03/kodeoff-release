@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var d = typeof document !== 'undefined' ? document : null;
-  var FALLBACK_VERSION = '0.1.20';
+  var FALLBACK_VERSION = '2.0.0';
   var IS_EN = d && /^en\b/i.test(d.documentElement.getAttribute('lang') || '');
   var DETECT_TEXT = IS_EN
     ? { macos: ' (macOS detected — the macOS build is recommended)', windows: ' (Windows detected — the Windows build is recommended)' }
@@ -36,6 +36,11 @@
   }
   function applyVersion(v) {
     if (!v || !d) return;
+    /* 页面自带的版本（页脚）不比清单低就不动：渐进增强只往前走。清单比页面旧（页面换了、清单还没换）时要是照改，
+       版本文字会被改回去，链接会被改成「新标签 + 旧文件名」的坏组合。没有页脚版本的页面照旧。 */
+    var own = d.querySelector('.footer-version');
+    var ownVersion = own && /v(\d+(?:\.\d+)+)/.exec(own.textContent || '');
+    if (ownVersion && compareVersions(v, ownVersion[1]) <= 0) return;
     Array.prototype.forEach.call(d.querySelectorAll('.hero-note, #download .download-lede, .footer-version'), function (el) {
       el.textContent = el.textContent.replace(/v\d+(?:\.\d+)+/g, 'v' + v);
     });
